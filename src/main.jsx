@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ReactDOM from 'react-dom/client';
+import logoImage from './images/logo.png';
+import rImage from './images/r.png';
+import vImage from './images/v.png';
+import tImage from './images/t.png';
+import eImage from './images/e.png';
 import './styles.css';
-
-const logos = [
-    { mark: 'T', label: 'Trove' },
-];
 
 const scenarios = [
     {
@@ -22,7 +23,9 @@ function pickRandom(collection) {
 
 function App() {
     const [ready, setReady] = useState(false);
-    const [logo] = useState(() => logos[0]);
+    const [showRv, setShowRv] = useState(false);
+    const [showTe, setShowTe] = useState(false);
+    const [showSubtitle, setShowSubtitle] = useState(false);
     const [scenario] = useState(() => scenarios[0]);
 
     const sparkles = useMemo(
@@ -45,8 +48,17 @@ function App() {
     );
 
     useEffect(() => {
-        const timer = window.setTimeout(() => setReady(true), 1800);
-        return () => window.clearTimeout(timer);
+        const logoTimer = window.setTimeout(() => setShowRv(true), 1450);
+        const rvTimer = window.setTimeout(() => setShowTe(true), 2050);
+        const panelTimer = window.setTimeout(() => setReady(true), 3150);
+        const subtitleTimer = window.setTimeout(() => setShowSubtitle(true), 3350);
+
+        return () => {
+            window.clearTimeout(logoTimer);
+            window.clearTimeout(rvTimer);
+            window.clearTimeout(panelTimer);
+            window.clearTimeout(subtitleTimer);
+        };
     }, []);
 
     return (
@@ -54,6 +66,7 @@ function App() {
             <div className="ambient ambient-a" />
             <div className="ambient ambient-b" />
             <div className="ambient ambient-c" />
+            <div className="ambient ambient-d" />
             <div className="sparkle-layer" aria-hidden="true">
                 {sparkles.map((sparkle, index) => (
                     <span
@@ -73,13 +86,22 @@ function App() {
             <section className="hero-card" aria-live="polite">
                 <div className={`logo-stage ${ready ? 'logo-stage--ready' : ''}`}>
                     <div className="logo-bloom" />
-                    <div className="logo-card">
-                        <div className="logo-mark">{logo.mark}</div>
-                        <p className="logo-label">{logo.label}</p>
-                    </div>
+
+
+                    <img src={logoImage} alt="" className="logo-mark-image logo-mark-image--base" />
+                    {showRv ? <img src={rImage} alt="" className="logo-mark-image logo-mark-image--layer logo-mark-image--r" /> : null}
+                    {showRv ? <img src={vImage} alt="" className="logo-mark-image logo-mark-image--layer logo-mark-image--v" /> : null}
+                    {showTe ? <img src={tImage} alt="" className="logo-mark-image logo-mark-image--layer logo-mark-image--t" /> : null}
+                    {showTe ? <img src={eImage} alt="" className="logo-mark-image logo-mark-image--layer logo-mark-image--e" /> : null}
+
+
                 </div>
 
-                <div className={`scenario-panel ${ready ? 'scenario-panel--show' : ''}`}>
+                <p className={`daily-subtitle ${showSubtitle ? 'daily-subtitle--show' : ''}`}>
+                    A DAILY READING
+                </p>
+
+                {/* <div className={`scenario-panel ${ready ? 'scenario-panel--show' : ''}`}>
                     <p className="eyebrow">Scenario of the day</p>
                     <h1>{scenario.title}</h1>
                     <p className="scenario-copy">{scenario.prompt}</p>
@@ -89,7 +111,7 @@ function App() {
                             Start the scene
                         </button>
                     </div>
-                </div>
+                </div> */}
             </section>
         </main>
     );
